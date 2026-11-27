@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications - SmartCampus</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f7faf7; color: #1b1b1b; }
+    header { background: #2e7d32; color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #fff; text-decoration: none; font-weight: 600; }
+    main { max-width: 760px; margin: 0 auto; padding: 1.5rem; }
+    h1, h2 { margin: 0 0 .75rem; }
+    section { background: #fff; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .barre { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    button { background: #2e7d32; color: #fff; border: 0; padding: .45rem .9rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button.secondaire { background: #e8f5e9; color: #2e7d32; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li.notif { border-bottom: 1px solid #eee; padding: .75rem .25rem; display: flex; gap: .75rem; align-items: flex-start; }
+    li.notif:last-child { border-bottom: 0; }
+    li.non-lue { background: #f1f8e9; font-weight: 600; }
+    .pastille { width: .65rem; height: .65rem; border-radius: 50%; background: #2e7d32; margin-top: .45rem; flex: none; }
+    li.lue .pastille { visibility: hidden; }
+    .meta { font-size: .8rem; color: #666; font-weight: 400; }
+    .badge { display: inline-block; font-size: .7rem; padding: .1rem .45rem; border-radius: 10px; background: #e0e0e0; margin-right: .4rem; }
+    .pref { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid #eee; }
+    .vide { color: #666; padding: .5rem 0; }
+    #compteur { background: #c62828; color: #fff; border-radius: 10px; padding: 0 .5rem; font-size: .8rem; margin-left: .4rem; }
+  </style>
+</head>
+<body hidden>
+  <header>
+    <strong>SmartCampus &amp; Green Mobility</strong>
+    <a href="/accueil.html">← Accueil</a>
+  </header>
+  <main>
+    <section aria-labelledby="titre-centre">
+      <div class="barre">
+        <h1 id="titre-centre">Notifications <span id="compteur" hidden></span></h1>
+        <button id="btn-lire-tout" class="secondaire">Tout marquer comme lu</button>
+      </div>
+      <p class="meta">Les 30 derniers jours, non lues en premier.</p>
+      <ul id="liste"></ul>
+    </section>
+
+    <section aria-labelledby="titre-pref">
+      <h2 id="titre-pref">Mes préférences e-mail</h2>
+      <p class="meta">Les notifications dans l'application restent toujours affichées, même si l'e-mail est désactivé.</p>
+      <div id="preferences"></div>
+    </section>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/notifications.js"></script>
+</body>
+</html>
