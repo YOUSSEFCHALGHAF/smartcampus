@@ -41,6 +41,16 @@ async function login(email, motDePasse) {
     throw new HttpError(401, MESSAGE_GENERIQUE);
   }
 
+  // SMARTC-6 CA3 : un compte n'est utilisable qu'après vérification de l'e-mail.
+  // Vérifié seulement après le bon mot de passe : on ne révèle rien à un inconnu.
+  if (!user.emailVerifie) {
+    throw new HttpError(
+      403,
+      "Votre adresse e-mail n'est pas encore vérifiée. Cliquez sur le lien reçu par e-mail.",
+      { verificationRequise: true }
+    );
+  }
+
   // CA1 : création du jeton de session
   const token = jwt.sign(
     { sub: String(user.id), role: user.role },

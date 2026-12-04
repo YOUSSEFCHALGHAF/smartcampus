@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposer un trajet - SmartCampus</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body hidden>
+  <header>
+    <strong>SmartCampus &amp; Green Mobility</strong>
+    <nav>
+      <a href="/accueil.html">Accueil</a>
+      <a href="/recherche.html">Rechercher</a>
+      <a href="/publier.html" aria-current="page">Proposer un trajet</a>
+      <a href="/mes-trajets.html">Mes trajets</a>
+      <a href="/salles.html">Salles</a>
+      <a href="/mes-salles.html">Mes salles</a>
+      <a href="/profil.html">Mon profil</a>
+      <a href="/notifications.html">🔔</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Proposer un trajet</h1>
+    <section>
+      <form id="form-publier">
+        <div class="ligne">
+          <div><label for="depart">Départ *</label><input id="depart" name="depart" placeholder="Ariana Centre" required /></div>
+          <div><label for="arrivee">Arrivée *</label><input id="arrivee" name="arrivee" placeholder="Campus Polytech" required /></div>
+        </div>
+        <div class="ligne">
+          <div><label for="date">Date *</label><input id="date" name="date" type="date" required /></div>
+          <div><label for="heure">Heure de départ *</label><input id="heure" name="heure" type="time" required /></div>
+        </div>
+        <div class="ligne">
+          <div><label for="places">Places proposées *</label>
+            <select id="places" name="places"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
+          <div><label for="distanceKm">Distance (km)</label><input id="distanceKm" name="distanceKm" type="number" min="1" max="500" step="0.1" /></div>
+        </div>
+        <div class="cases"><label><input type="checkbox" id="regulier" /> Trajet régulier (sur 4 semaines)</label></div>
+        <div class="cases" id="jours" hidden>
+          <label><input type="checkbox" value="1" /> Lun</label><label><input type="checkbox" value="2" /> Mar</label>
+          <label><input type="checkbox" value="3" /> Mer</label><label><input type="checkbox" value="4" /> Jeu</label>
+          <label><input type="checkbox" value="5" /> Ven</label><label><input type="checkbox" value="6" /> Sam</label>
+          <label><input type="checkbox" value="7" /> Dim</label>
+        </div>
+        <p class="meta">Publication au moins 1 heure avant le départ, 1 à 4 places.</p>
+        <button type="submit" id="btn-publier">Publier le trajet</button>
+        <p class="erreur" id="erreur" role="alert"></p>
+        <p class="succes" id="succes" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/commun.js"></script>
+  <script src="/js/publier.js"></script>
+</body>
+</html>

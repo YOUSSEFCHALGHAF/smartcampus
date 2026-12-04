@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes trajets - SmartCampus</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body hidden>
+  <header>
+    <strong>SmartCampus &amp; Green Mobility</strong>
+    <nav>
+      <a href="/accueil.html">Accueil</a>
+      <a href="/recherche.html">Rechercher</a>
+      <a href="/publier.html">Proposer un trajet</a>
+      <a href="/mes-trajets.html" aria-current="page">Mes trajets</a>
+      <a href="/salles.html">Salles</a>
+      <a href="/mes-salles.html">Mes salles</a>
+      <a href="/profil.html">Mon profil</a>
+      <a href="/notifications.html">🔔</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Mes trajets</h1>
+    <section>
+      <h2>Trajets que je conduis</h2>
+      <p class="meta">Acceptez ou refusez les demandes. Sans réponse 2 heures avant le départ, une demande expire.</p>
+      <div id="conduits"></div>
+    </section>
+    <section>
+      <h2>Mes réservations</h2>
+      <ul class="liste" id="reservations"></ul>
+    </section>
+    <p class="erreur" id="erreur" role="alert"></p>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/commun.js"></script>
+  <script src="/js/mes-trajets.js"></script>
+</body>
+</html>

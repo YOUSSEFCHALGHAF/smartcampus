@@ -35,7 +35,9 @@ async function api(url, options = {}) {
     throw new Error(donnees.message);
   }
   if (!reponse.ok) {
-    throw new Error(donnees.message || 'Erreur inattendue.');
+    const erreur = new Error(donnees.message || 'Erreur inattendue.');
+    erreur.donnees = donnees; // ex : verificationRequise (SMARTC-6)
+    throw erreur;
   }
   return donnees;
 }
