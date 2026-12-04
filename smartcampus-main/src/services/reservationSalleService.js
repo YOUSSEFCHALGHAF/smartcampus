@@ -17,6 +17,7 @@ const JOUR_MS = 24 * 60 * MINUTE_MS;
 const DUREE_MIN = 30; // RG-SPA-01 (minutes)
 const DUREE_MAX = 240; // RG-SPA-01
 const MAX_RESA_ETUDIANT = 2; // RG-SPA-02
+const MAX_RESA_AUTRES = 5; // plafond de sécurité pour les enseignants et le personnel
 const HORIZON_ETUDIANT_JOURS = 7; // RG-SPA-05
 const HORIZON_AUTRES_JOURS = 30; // RG-SPA-05 : enseignants et personnel prioritaires
 const DELAI_CHECKIN_MS = 15 * MINUTE_MS; // RG-SPA-04
@@ -73,18 +74,23 @@ async function validerCreneau(user, donnees, exclureId = null) {
     throw new HttpError(400, `Vous pouvez réserver au plus ${horizonJours} jours à l'avance.`);
   }
 
-  if (user.role === 'ETUDIANT') {
-    const actives = await ReservationSalle.count({
-      where: {
-        userId: user.id,
-        statut: { [Op.in]: STATUTS_RESA_SALLE_ACTIFS },
-        fin: { [Op.gt]: new Date() },
-        ...(exclureId ? { id: { [Op.ne]: exclureId } } : {}),
-      },
-    });
-    if (actives >= MAX_RESA_ETUDIANT) {
-      throw new HttpError(409, 'Vous avez déjà 2 réservations de salle actives (limite étudiante).');
-    }
+  // RG-SPA-02 : 2 réservations actives pour un étudiant ; plafond de sécurité pour tous les rôles
+  const maximum = user.role === 'ETUDIANT' ? MAX_RESA_ETUDIANT : MAX_RESA_AUTRES;
+  const actives = await ReservationSalle.count({
+    where: {
+      userId: user.id,
+      statut: { [Op.in]: STATUTS_RESA_SALLE_ACTIFS },
+      fin: { [Op.gt]: new Date() },
+      ...(exclureId ? { id: { [Op.ne]: exclureId } } : {}),
+    },
+  });
+  if (actives >= maximum) {
+    throw new HttpError(
+      409,
+      user.role === 'ETUDIANT'
+        ? 'Vous avez déjà 2 réservations de salle actives (limite étudiante).'
+        : `Vous avez déjà ${MAX_RESA_AUTRES} réservations de salle actives.`
+    );
   }
   return { debut, fin };
 }
@@ -225,8 +231,14 @@ async function checkin(user, code) {
     { where: { id: resa.id, statut: 'CONFIRMEE' } }
   );
   if (pris !== 1) throw new HttpError(409, 'Check-in déjà effectué.');
-  const mouvement = await pointsService.appliquer(user.id, 'CHECKIN', `resa-salle:${resa.id}`);
-  return { message: `Check-in enregistré en salle ${resa.salle.nom} : +${mouvement.pointsAppliques} points verts.` };
+  // Au plus 2 check-ins récompensés par jour : réserver, faire le check-in et libérer en boucle
+  // ne rapporte donc rien au-delà (même principe que RG-GAM-07 pour les trajets)
+  const mouvement = await pointsService.recompenserCheckin(user.id, `resa-salle:${resa.id}`);
+  return {
+    message: mouvement
+      ? `Check-in enregistré en salle ${resa.salle.nom} : +${mouvement.pointsAppliques} points verts.`
+      : `Check-in enregistré en salle ${resa.salle.nom} (limite de ${pointsService.MAX_CHECKINS_RECOMPENSES_PAR_JOUR} check-ins récompensés par jour atteinte).`,
+  };
 }
 
 /**

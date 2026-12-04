@@ -14,6 +14,7 @@ const BAREME = {
   ANNULATION_TARDIVE: -10, // RG-MOB-05
 };
 const MAX_TRAJETS_RECOMPENSES_PAR_JOUR = 4; // RG-GAM-07
+const MAX_CHECKINS_RECOMPENSES_PAR_JOUR = 2; // anti-abus des check-ins de salle
 const DELAI_CONFIRMATION_MS = 72 * 60 * 60 * 1000; // RG-GAM-06 : confirmation sous 72 h
 const SEUIL_NO_SHOWS = 3; // RG-SPA-07 : 3 no-shows sur 30 jours
 const DUREE_SANCTION_MS = 7 * JOUR_MS;
@@ -43,6 +44,20 @@ function appliquer(userId, motif, reference = null) {
 function recompenserTrajet(userId, motif, reference) {
   return avecVerrou(`points:${userId}`, async () =>
     ((await peutEtreRecompense(userId, reference)) ? appliquerSansVerrou(userId, motif, reference) : null));
+}
+
+/**
+ * Check-in d'une salle : au plus 2 check-ins récompensés par jour (anti-abus du cycle
+ * réserver → check-in → libérer). Comptage et crédit sous le même verrou.
+ */
+function recompenserCheckin(userId, reference) {
+  return avecVerrou(`points:${userId}`, async () => {
+    const deja = await MouvementPoints.count({
+      where: { userId, motif: 'CHECKIN', createdAt: { [Op.gte]: debutDuJour() } },
+    });
+    if (deja >= MAX_CHECKINS_RECOMPENSES_PAR_JOUR) return null;
+    return appliquerSansVerrou(userId, 'CHECKIN', reference);
+  });
 }
 
 function debutDuJour() {
@@ -148,7 +163,9 @@ async function lireSolde(user) {
 module.exports = {
   BAREME,
   MAX_TRAJETS_RECOMPENSES_PAR_JOUR,
+  MAX_CHECKINS_RECOMPENSES_PAR_JOUR,
   appliquer,
+  recompenserCheckin,
   confirmerTrajet,
   sanctionnerNoShow,
   exigerNonSuspendu,

@@ -4,7 +4,7 @@ Tickets traités ici : **SMARTC-16** liste des salles · **SMARTC-17** disponibi
 
 **SMARTC-14** (mot de passe oublié) et **SMARTC-15** (annuler un trajet ou une réservation) sont laissés à **Youssef Chalghaf** : voir « Reste à faire » en fin de document.
 
-Résultat : `npm test` → **12 suites, 145 tests au vert** (108 du Sprint 1 + 37 du Sprint 2), couverture des lignes ≈ 98 %.
+Résultat : `npm test` → **12 suites, 147 tests au vert** (108 du Sprint 1 + 39 du Sprint 2), couverture des lignes ≈ 98 %.
 
 ## API ajoutée
 
@@ -36,7 +36,8 @@ Pages : `salles.html`, `mes-salles.html`, `checkin.html` (ouverte par le QR code
 
 - **Pas de double réservation ni de dépassement du quota (RG-SPA-02/03)** : deux verrous en mémoire, toujours dans le même ordre (utilisateur puis salle) : le quota étudiant et le conflit de créneau sont vérifiés puis écrits sans entrelacement (`src/utils/verrou.js`). C'est suffisant pour un serveur unique ; avec plusieurs serveurs, il faudrait un verrou en base. Testé avec des demandes simultanées.
 - **Points verts** : chaque gain ou pénalité est tracé dans `mouvements_points` (points prévus et points réellement appliqués). Le solde est modifié par une seule requête `MAX(0, solde + points)`, sous un verrou par utilisateur. L'interdiction de salles (RG-SPA-07) est calculée à partir de ce journal.
-- **Revue de sécurité (corrigée)** : une double confirmation simultanée d'un trajet ne crédite qu'une fois (confirmation « prise » par un `UPDATE` conditionnel) ; « Libérer la salle » exige un check-in, sinon on pourrait échapper à la pénalité de no-show ; le quota étudiant ne peut plus être dépassé par des demandes simultanées.
+- **Revue de sécurité (corrigée)** : une double confirmation simultanée d'un trajet ne crédite qu'une fois (confirmation « prise » par un `UPDATE` conditionnel) ; « Libérer la salle » exige un check-in, sinon on pourrait échapper à la pénalité de no-show ; le quota étudiant ne peut plus être dépassé par des demandes simultanées ; au plus 2 check-ins récompensés par jour (sinon on gagnerait des points en boucle en réservant, faisant le check-in et libérant) ; 5 réservations actives au plus pour les enseignants et le personnel.
+- **Rôle à l'inscription** : tout nouveau compte est ÉTUDIANT. Le rôle ENSEIGNANT ou PERSONNEL choisi dans le formulaire est gardé dans `roleDemande` et devra être validé par un administrateur (SMARTC-24). Avant, n'importe qui pouvait se déclarer enseignant et réserver 30 jours à l'avance.
 - **Anti-fraude (RG-GAM-06)** : les points d'un trajet ne sont donnés que quand un passager confirme, une fois le trajet terminé, dans les 72 h.
 - **Capteurs (risque R-03)** : pas de matériel réel. `npm run capteurs` simule 4 capteurs (la 5e salle reste muette pour montrer « inconnu »). L'API capteurs est protégée par la clé `CAPTEUR_API_KEY` du `.env`.
 - **No-shows** : traités au début des actions et chaque minute par le serveur.

@@ -26,7 +26,7 @@ Comptes : `yasmine@univ.tn`, `amine@univ.tn`, `rania@univ.tn`.
 | `npm start` | Lance le serveur |
 | `npm run dev` | Lance le serveur et le redémarre à chaque modification |
 | `npm run seed` | Recrée la base avec les comptes de démo |
-| `npm test` | Lance les 145 tests |
+| `npm test` | Lance les 147 tests |
 | `npm run capteurs` | Simule les capteurs de présence des salles (SMARTC-17, serveur lancé) |
 | `npm run test:coverage` | Tests + rapport de couverture (`coverage/lcov-report/index.html`) |
 

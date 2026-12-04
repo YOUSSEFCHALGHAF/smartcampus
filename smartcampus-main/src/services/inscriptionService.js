@@ -80,7 +80,11 @@ async function inscrire(donnees = {}) {
   const prenom = String(donnees.prenom || '').trim();
   const email = String(donnees.email || '').trim().toLowerCase();
   const { motDePasse, consentementRgpd } = donnees;
+  // Sécurité : le rôle n'est pas choisi librement. Tout compte est créé ÉTUDIANT ;
+  // un rôle ENSEIGNANT ou PERSONNEL est seulement « demandé » et doit être validé par
+  // un administrateur (SMARTC-24), car il ouvre des droits plus larges (horizon de 30 jours).
   const role = donnees.role || 'ETUDIANT';
+  const roleDemande = role === 'ETUDIANT' ? null : role;
 
   if (!nom || !prenom || !email || !motDePasse) {
     throw new HttpError(400, 'Nom, prénom, e-mail et mot de passe sont obligatoires.');
@@ -121,7 +125,8 @@ async function inscrire(donnees = {}) {
       // sur ce compte (pré-détournement de compte).
       existant.nom = nom;
       existant.prenom = prenom;
-      existant.role = role;
+      existant.role = 'ETUDIANT';
+      existant.roleDemande = roleDemande;
       existant.motDePasseHash = await bcrypt.hash(String(motDePasse), rounds);
       existant.consentementRgpdLe = new Date();
       await envoyerLienVerification(existant);
@@ -143,7 +148,8 @@ async function inscrire(donnees = {}) {
     nom,
     prenom,
     email,
-    role,
+    role: 'ETUDIANT',
+    roleDemande,
     motDePasseHash: await bcrypt.hash(String(motDePasse), rounds),
     emailVerifie: false,
     consentementRgpdLe: new Date(),

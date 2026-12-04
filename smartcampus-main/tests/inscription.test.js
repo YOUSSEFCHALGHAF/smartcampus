@@ -72,7 +72,9 @@ describe('CA1 - adresse universitaire valide : e-mail de vérification envoyé',
     const res = await inscription({ email: '  Salma.B@Enseignant.UNIV.tn ', role: 'ENSEIGNANT' });
     expect(res.status).toBe(201);
     const user = await User.findOne({ where: { email: 'salma.b@enseignant.univ.tn' } });
-    expect(user.role).toBe('ENSEIGNANT');
+    // Sécurité : le rôle n'est que « demandé », il sera validé par un administrateur (SMARTC-24)
+    expect(user.role).toBe('ETUDIANT');
+    expect(user.roleDemande).toBe('ENSEIGNANT');
   });
 
   test('aucune donnée sensible dans la réponse', async () => {

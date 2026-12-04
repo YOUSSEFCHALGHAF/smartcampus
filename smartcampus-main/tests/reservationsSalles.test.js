@@ -29,6 +29,18 @@ const minutes = (n) => new Date(Date.now() + n * 60000);
 const resaEnBase = (u, debut, fin, extra = {}) =>
   ReservationSalle.create({ salleId: salle.id, userId: u.user.id, debut, fin, codeCheckin: `code-${Math.random()}`, ...extra });
 
+describe('Sécurité - plafond de réservations actives pour les autres rôles', () => {
+  test('un enseignant ne peut pas avoir plus de 5 réservations actives', async () => {
+    for (let i = 0; i < 5; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      expect((await reserver(salma, creneau(3, `${String(8 + i).padStart(2, '0')}:00`))).status).toBe(201);
+    }
+    const res = await reserver(salma, creneau(3, '14:00'));
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/5 réservations/);
+  });
+});
+
 describe('SMARTC-18 CA1 - créneau libre de 30 min à 4 h : réservé en moins de 2 s avec un QR code', () => {
   test('réservation confirmée, QR code et lien de check-in', async () => {
     const t0 = Date.now();
@@ -178,6 +190,22 @@ describe('SMARTC-21 CA1 - check-in par QR dans les 15 minutes : +5 points', () =
     expect((await request(app).post('/api/reservations-salles/checkin').set(yasmine.auth).send({ code: 'faux' })).status).toBe(404);
     const tot = await resaEnBase(amine, minutes(60), minutes(120));
     expect((await request(app).post('/api/reservations-salles/checkin').set(amine.auth).send({ code: tot.codeCheckin })).status).toBe(409);
+  });
+
+  test('sécurité : au plus 2 check-ins récompensés par jour (pas de cycle réserver / check-in / libérer)', async () => {
+    const messages = [];
+    for (let i = 0; i < 3; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      const r = await resaEnBase(yasmine, minutes(-5), minutes(55));
+      // eslint-disable-next-line no-await-in-loop
+      const res = await request(app).post('/api/reservations-salles/checkin').set(yasmine.auth).send({ code: r.codeCheckin });
+      expect(res.status).toBe(200);
+      messages.push(res.body.message);
+      // eslint-disable-next-line no-await-in-loop
+      await r.update({ statut: 'TERMINEE' });
+    }
+    expect(messages[2]).toMatch(/limite de 2 check-ins/);
+    expect((await User.findByPk(yasmine.user.id)).soldePoints).toBe(30);
   });
 });
 

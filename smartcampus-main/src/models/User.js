@@ -43,6 +43,9 @@ const User = sequelize.define(
     // RG-03 : compte suspendu (ni réservation ni publication). La pose de la suspension
     // (RG-MOB-08, annulations tardives) arrive avec SMARTC-15.
     suspenduJusquA: { type: DataTypes.DATE, allowNull: true },
+    // Sécurité : rôle demandé à l'inscription (ENSEIGNANT ou PERSONNEL). Le compte reste
+    // ÉTUDIANT tant qu'un administrateur ne l'a pas validé (SMARTC-24).
+    roleDemande: { type: DataTypes.STRING, allowNull: true },
     // RG-SPA-07 : interdiction de réserver une salle après 3 no-shows en 30 jours
     interditSallesJusquA: { type: DataTypes.DATE, allowNull: true },
     // Préférences de covoiturage : { nonFumeur, musique, discussion }
