@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inscription - SmartCampus</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #eef5ef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 1rem; box-sizing: border-box; }
+    .carte { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); width: 100%; max-width: 360px; }
+    h1 { color: #2e7d32; font-size: 1.4rem; margin-top: 0; }
+    label { display: block; margin-top: 1rem; font-size: .9rem; }
+    input, select { width: 100%; padding: .6rem; margin-top: .3rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+    .aide { font-size: .8rem; color: #666; margin-top: .3rem; }
+    .consentement { display: flex; gap: .5rem; align-items: flex-start; margin-top: 1rem; font-size: .85rem; }
+    .consentement input { width: auto; margin-top: .2rem; }
+    button { width: 100%; margin-top: 1.5rem; padding: .7rem; background: #2e7d32; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+    button:disabled { opacity: .6; }
+    #erreur { color: #c62828; margin-top: 1rem; min-height: 1.2em; }
+    #succes { color: #2e7d32; margin-top: 1rem; }
+    .lien { margin-top: 1rem; font-size: .9rem; text-align: center; }
+    a { color: #2e7d32; }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <h1>SmartCampus - Inscription</h1>
+    <form id="form-inscription">
+      <label for="prenom">Prénom</label>
+      <input type="text" id="prenom" required autocomplete="given-name" />
+
+      <label for="nom">Nom</label>
+      <input type="text" id="nom" required autocomplete="family-name" />
+
+      <label for="email">E-mail universitaire</label>
+      <input type="email" id="email" required autocomplete="email" placeholder="prenom.nom@univ.tn" />
+
+      <label for="role">Je suis</label>
+      <select id="role">
+        <option value="ETUDIANT">Étudiant(e)</option>
+        <option value="ENSEIGNANT">Enseignant(e)</option>
+        <option value="PERSONNEL">Personnel administratif</option>
+      </select>
+
+      <label for="motDePasse">Mot de passe</label>
+      <input type="password" id="motDePasse" required minlength="8" autocomplete="new-password" />
+      <p class="aide">Au moins 8 caractères, dont une lettre et un chiffre.</p>
+
+      <div class="consentement">
+        <input type="checkbox" id="consentement" required />
+        <label for="consentement" style="margin:0">J'accepte la politique de confidentialité (RGPD) et le traitement de mes données pour l'utilisation de SmartCampus.</label>
+      </div>
+
+      <button type="submit" id="btn-inscription">Créer mon compte</button>
+      <p id="erreur" role="alert"></p>
+      <p id="succes" role="status"></p>
+    </form>
+    <p class="lien">Déjà inscrit ? <a href="/login.html">Se connecter</a></p>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/inscription.js"></script>
+</body>
+</html>

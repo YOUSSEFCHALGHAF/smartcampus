@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vérification de l'e-mail - SmartCampus</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #eef5ef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 1rem; box-sizing: border-box; }
+    .carte { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); width: 100%; max-width: 360px; text-align: center; }
+    h1 { color: #2e7d32; font-size: 1.4rem; margin-top: 0; }
+    #message { margin: 1.5rem 0; }
+    .erreur { color: #c62828; }
+    a { color: #2e7d32; }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <h1>Vérification de l'e-mail</h1>
+    <p id="message" role="status">Vérification en cours…</p>
+    <p><a href="/login.html">Aller à la connexion</a></p>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/verifier.js"></script>
+</body>
+</html>

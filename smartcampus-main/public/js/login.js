@@ -24,7 +24,27 @@ formulaire.addEventListener('submit', async (event) => {
   } catch (err) {
     zoneErreur.textContent = err.message; // CA2 : "Identifiants invalides."
     document.getElementById('motDePasse').value = '';
+    // SMARTC-6 : compte pas encore vérifié, on propose de renvoyer le lien
+    boutonRenvoyer.hidden = !(err.donnees && err.donnees.verificationRequise);
   } finally {
     bouton.disabled = false;
+  }
+});
+
+// SMARTC-6 : renvoi du lien de vérification (lien expiré ou e-mail perdu)
+const boutonRenvoyer = document.getElementById('btn-renvoyer');
+boutonRenvoyer.addEventListener('click', async () => {
+  boutonRenvoyer.disabled = true;
+  try {
+    const resultat = await api('/api/auth/renvoyer-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email: document.getElementById('email').value }),
+    });
+    zoneErreur.textContent = resultat.message;
+    boutonRenvoyer.hidden = true;
+  } catch (err) {
+    zoneErreur.textContent = err.message;
+  } finally {
+    boutonRenvoyer.disabled = false;
   }
 });
