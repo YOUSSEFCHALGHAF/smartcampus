@@ -34,3 +34,9 @@ ul.liste > li:last-child { border-bottom: 0; }
 .statut.EN_ATTENTE { background: #fff8e1; color: #8d6e00; }
 .statut.REFUSEE, .statut.EXPIREE, .statut.ANNULEE, .statut.ANNULE { background: #fdecea; color: #c62828; }
 .actions { display: flex; gap: .5rem; }
+.statut.LIBRE, .statut.EN_COURS { background: #e8f5e9; color: #2e7d32; }
+.statut.OCCUPEE, .statut.NO_SHOW { background: #fdecea; color: #c62828; }
+.statut.INCONNU, .statut.TERMINEE { background: #eceff1; color: #546e7a; }
+.qr { width: 160px; height: 160px; display: block; margin-top: .5rem; }
+.equipements { font-size: .85rem; color: #444; }
+.panne { color: #c62828; font-weight: 600; }

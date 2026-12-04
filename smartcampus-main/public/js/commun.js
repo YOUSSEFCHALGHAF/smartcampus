@@ -12,7 +12,19 @@ function formaterDate(iso) {
 const LIBELLES_STATUT = {
   OUVERT: 'Ouvert', ANNULE: 'Annulé', TERMINE: 'Terminé',
   EN_ATTENTE: 'En attente', CONFIRMEE: 'Confirmée', REFUSEE: 'Refusée', EXPIREE: 'Expirée', ANNULEE: 'Annulée',
+  // Smart Spaces (Sprint 2)
+  LIBRE: 'Libre', OCCUPEE: 'Occupée', INCONNU: 'Inconnu',
+  EN_COURS: 'En cours', TERMINEE: 'Terminée', NO_SHOW: 'Non honorée',
 };
+
+function heureLocale(iso) {
+  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function jourAujourdhui() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function pastilleStatut(statut) {
   return creer('span', { className: `statut ${statut}`, textContent: LIBELLES_STATUT[statut] || statut });

@@ -1,4 +1,4 @@
-# SmartCampus & Green Mobility : Sprint 1
+# SmartCampus & Green Mobility : Sprints 1 et 2
 
 Tickets du Sprint 1 : **SMARTC-6** Inscription · **SMARTC-7** Connexion · **SMARTC-13** Notifications · **SMARTC-12** Profil et véhicule · **SMARTC-8** Publier un trajet · **SMARTC-9** Rechercher · **SMARTC-10** Réserver · **SMARTC-11** Accepter / refuser
 
@@ -26,7 +26,8 @@ Comptes : `yasmine@univ.tn`, `amine@univ.tn`, `rania@univ.tn`.
 | `npm start` | Lance le serveur |
 | `npm run dev` | Lance le serveur et le redémarre à chaque modification |
 | `npm run seed` | Recrée la base avec les comptes de démo |
-| `npm test` | Lance les 108 tests |
+| `npm test` | Lance les 145 tests |
+| `npm run capteurs` | Simule les capteurs de présence des salles (SMARTC-17, serveur lancé) |
 | `npm run test:coverage` | Tests + rapport de couverture (`coverage/lcov-report/index.html`) |
 
 ## API
@@ -71,7 +72,13 @@ Page : `/inscription.html`. Seules les adresses du domaine `ALLOWED_EMAIL_DOMAIN
 
 Pages : `/recherche.html`, `/publier.html`, `/mes-trajets.html`, `/profil.html` (liens depuis l'accueil). Le seed crée un véhicule et 3 trajets demain pour Amine. Détail de l'API, traçabilité des critères et scénario de démo : [docs/SPRINT-1/PLAN-DE-TEST-MOBILITE.md](docs/SPRINT-1/PLAN-DE-TEST-MOBILITE.md).
 
+## Sprint 2 : Smart Spaces et points verts (SMARTC-16 à 21 ; SMARTC-14 et 15 : Youssef)
+
+Pages : `/salles.html`, `/mes-salles.html` ; confirmation de trajet dans `/mes-trajets.html` ; solde de points sur l'accueil. Relancer `npm install` (dépendance `qrcode`) et `npm run seed` (nouvelles tables), puis `npm run capteurs` dans un second terminal. Détail de l'API, traçabilité et démo : [docs/SPRINT-2/PLAN-DE-TEST-SPRINT-2.md](docs/SPRINT-2/PLAN-DE-TEST-SPRINT-2.md).
+
 ## Documentation des tickets
+
+- [Sprint 2 : plan de test et démo](docs/SPRINT-2/PLAN-DE-TEST-SPRINT-2.md)
 
 - [Sprint 1 Mobilité Verte : plan de test et démo](docs/SPRINT-1/PLAN-DE-TEST-MOBILITE.md)
 

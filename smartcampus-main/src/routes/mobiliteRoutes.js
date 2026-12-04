@@ -1,6 +1,7 @@
 // URL du module Mobilité Verte (toutes protégées par le jeton)
 const express = require('express');
 const c = require('../controllers/mobiliteController');
+const s2 = require('../controllers/sprint2Controller');
 const authentifier = require('../middlewares/auth');
 
 // /api/profil : SMARTC-12
@@ -26,5 +27,6 @@ reservations.use(authentifier);
 reservations.get('/mes', c.mesReservations);
 reservations.patch('/:id/accepter', c.accepter); // SMARTC-11
 reservations.patch('/:id/refuser', c.refuser); // SMARTC-11
+reservations.post('/:id/confirmer-trajet', s2.confirmerTrajet); // SMARTC-20
 
 module.exports = { profil, trajets, reservations };

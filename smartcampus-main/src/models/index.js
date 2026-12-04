@@ -7,6 +7,9 @@ const NotificationPreference = require('./NotificationPreference');
 const Vehicule = require('./Vehicule');
 const Trajet = require('./Trajet');
 const Reservation = require('./Reservation');
+const Salle = require('./Salle');
+const ReservationSalle = require('./ReservationSalle');
+const MouvementPoints = require('./MouvementPoints');
 
 User.hasMany(Notification, { foreignKey: 'userId', onDelete: 'CASCADE' });
 Notification.belongsTo(User, { foreignKey: 'userId' });
@@ -27,7 +30,20 @@ Reservation.belongsTo(Trajet, { foreignKey: 'trajetId', as: 'trajet' });
 User.hasMany(Reservation, { foreignKey: 'passagerId', as: 'reservations', onDelete: 'CASCADE' });
 Reservation.belongsTo(User, { foreignKey: 'passagerId', as: 'passager' });
 
+// SMARTC-18 : réservations de salles
+Salle.hasMany(ReservationSalle, { foreignKey: 'salleId', as: 'reservations', onDelete: 'CASCADE' });
+ReservationSalle.belongsTo(Salle, { foreignKey: 'salleId', as: 'salle' });
+User.hasMany(ReservationSalle, { foreignKey: 'userId', as: 'reservationsSalles', onDelete: 'CASCADE' });
+ReservationSalle.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
+// SMARTC-20 : journal des points verts
+User.hasMany(MouvementPoints, { foreignKey: 'userId', as: 'mouvementsPoints', onDelete: 'CASCADE' });
+MouvementPoints.belongsTo(User, { foreignKey: 'userId' });
+
 module.exports = {
+  Salle,
+  ReservationSalle,
+  MouvementPoints,
   sequelize,
   User,
   RevokedToken,
