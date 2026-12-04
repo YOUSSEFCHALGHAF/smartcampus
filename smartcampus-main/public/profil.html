@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon profil - SmartCampus</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body hidden>
+  <header>
+    <strong>SmartCampus &amp; Green Mobility</strong>
+    <nav>
+      <a href="/accueil.html">Accueil</a>
+      <a href="/recherche.html">Rechercher</a>
+      <a href="/publier.html">Proposer un trajet</a>
+      <a href="/mes-trajets.html">Mes trajets</a>
+      <a href="/profil.html" aria-current="page">Mon profil</a>
+      <a href="/notifications.html">🔔</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Mon profil</h1>
+    <section>
+      <h2>Mes informations</h2>
+      <form id="form-profil">
+        <div class="ligne">
+          <div><label for="prenom">Prénom *</label><input id="prenom" name="prenom" autocomplete="given-name" /></div>
+          <div><label for="nom">Nom *</label><input id="nom" name="nom" autocomplete="family-name" /></div>
+        </div>
+        <div class="ligne">
+          <div><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" placeholder="+216 20 123 456" /></div>
+          <div><label for="photoUrl">Photo (adresse https://)</label><input id="photoUrl" name="photoUrl" type="url" /></div>
+        </div>
+        <p class="meta">Votre téléphone n'est visible par un autre usager qu'après la confirmation d'un trajet commun.</p>
+        <div class="cases">
+          <label><input type="checkbox" id="nonFumeur" /> Non-fumeur</label>
+          <label><input type="checkbox" id="musique" /> Musique</label>
+          <label><input type="checkbox" id="discussion" /> Discussion</label>
+        </div>
+        <button type="submit">Enregistrer</button>
+        <p class="erreur" id="erreur-profil" role="alert"></p>
+        <p class="succes" id="succes-profil" role="status"></p>
+      </form>
+    </section>
+    <section>
+      <h2>Mon véhicule</h2>
+      <p class="meta">Obligatoire pour proposer un trajet (marque, couleur et immatriculation).</p>
+      <form id="form-vehicule">
+        <div class="ligne">
+          <div><label for="marque">Marque *</label><input id="marque" name="marque" /></div>
+          <div><label for="modele">Modèle</label><input id="modele" name="modele" /></div>
+        </div>
+        <div class="ligne">
+          <div><label for="couleur">Couleur *</label><input id="couleur" name="couleur" /></div>
+          <div><label for="immatriculation">Immatriculation *</label><input id="immatriculation" name="immatriculation" placeholder="123 TU 4567" /></div>
+        </div>
+        <button type="submit">Enregistrer le véhicule</button>
+        <p class="erreur" id="erreur-vehicule" role="alert"></p>
+        <p class="succes" id="succes-vehicule" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/commun.js"></script>
+  <script src="/js/profil.js"></script>
+</body>
+</html>

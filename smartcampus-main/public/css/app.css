@@ -1,0 +1,36 @@
+/* Styles communs aux pages du module Mobilité Verte (même charte que les pages existantes) */
+body { font-family: system-ui, sans-serif; margin: 0; background: #f7faf7; color: #1b1b1b; }
+header { background: #2e7d32; color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+header strong { font-size: 1.05rem; }
+nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+nav a { color: #fff; text-decoration: none; font-weight: 600; opacity: .85; }
+nav a[aria-current="page"], nav a:hover { opacity: 1; text-decoration: underline; }
+main { max-width: 780px; margin: 0 auto; padding: 1.5rem 1rem; }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+section { background: #fff; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+label { display: block; margin-top: .8rem; font-size: .9rem; }
+input, select { width: 100%; padding: .55rem; margin-top: .3rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+input[type="checkbox"] { width: auto; margin: 0 .4rem 0 0; }
+.ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+@media (max-width: 560px) { .ligne { grid-template-columns: 1fr; } }
+.cases { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .6rem; font-size: .9rem; }
+.cases label { display: flex; align-items: center; margin: 0; }
+button { background: #2e7d32; color: #fff; border: 0; padding: .55rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: .95rem; }
+button.secondaire { background: #e8f5e9; color: #2e7d32; }
+button.danger { background: #fdecea; color: #c62828; }
+button:disabled { opacity: .6; cursor: default; }
+form > button { margin-top: 1.2rem; }
+.erreur { color: #c62828; min-height: 1.2em; margin-top: .75rem; }
+.succes { color: #2e7d32; min-height: 1.2em; margin-top: .75rem; }
+.champ-erreur { border-color: #c62828; background: #fff5f5; }
+.meta { font-size: .85rem; color: #666; }
+ul.liste { list-style: none; margin: 0; padding: 0; }
+ul.liste > li { border-bottom: 1px solid #eee; padding: .75rem 0; display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; }
+ul.liste > li:last-child { border-bottom: 0; }
+.vide { color: #666; }
+.statut { font-size: .75rem; padding: .1rem .5rem; border-radius: 10px; background: #e0e0e0; }
+.statut.CONFIRMEE, .statut.OUVERT { background: #e8f5e9; color: #2e7d32; }
+.statut.EN_ATTENTE { background: #fff8e1; color: #8d6e00; }
+.statut.REFUSEE, .statut.EXPIREE, .statut.ANNULEE, .statut.ANNULE { background: #fdecea; color: #c62828; }
+.actions { display: flex; gap: .5rem; }

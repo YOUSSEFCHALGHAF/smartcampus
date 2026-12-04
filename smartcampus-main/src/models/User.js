@@ -34,6 +34,22 @@ const User = sequelize.define(
     verificationExpireLe: { type: DataTypes.DATE, allowNull: true },
     // RGPD : date à laquelle l'utilisateur a accepté la politique de confidentialité
     consentementRgpdLe: { type: DataTypes.DATE, allowNull: true },
+    // SMARTC-12 : profil. Le téléphone n'est montré à un autre usager qu'après
+    // la confirmation d'un trajet commun (voir profilService.profilPublic).
+    telephone: { type: DataTypes.STRING, allowNull: true },
+    photoUrl: { type: DataTypes.STRING, allowNull: true },
+    // Préférences de covoiturage : { nonFumeur, musique, discussion }
+    preferences: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+      get() {
+        const brut = this.getDataValue('preferences');
+        return brut ? JSON.parse(brut) : {};
+      },
+      set(valeur) {
+        this.setDataValue('preferences', valeur ? JSON.stringify(valeur) : null);
+      },
+    },
   },
   { tableName: 'users' }
 );
