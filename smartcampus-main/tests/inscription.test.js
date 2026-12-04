@@ -38,6 +38,10 @@ function jetonDuDernierEmail() {
   return lien && lien[1];
 }
 
+function verifier(token, motDePasse = 'Passw0rd!') {
+  return request(app).post('/api/auth/verifier-email').send({ token, motDePasse });
+}
+
 function connexion(email, motDePasse = 'Passw0rd!') {
   return request(app).post('/api/auth/login').send({ email, motDePasse });
 }
@@ -145,12 +149,55 @@ describe('Adresse déjà inscrite (pas de fuite d\'information)', () => {
     const secondJeton = jetonDuDernierEmail();
 
     expect(secondJeton).not.toBe(premierJeton);
-    expect((await request(app).post('/api/auth/verifier-email').send({ token: premierJeton })).status).toBe(400);
-    expect((await request(app).post('/api/auth/verifier-email').send({ token: secondJeton })).status).toBe(200);
+    expect((await verifier(premierJeton)).status).toBe(400);
+    expect((await verifier(secondJeton)).status).toBe(200);
+  });
+});
+
+describe('Sécurité : pré-détournement de compte', () => {
+  test("quelqu'un inscrit l'adresse d'un autre : le vrai titulaire garde la main", async () => {
+    // 1. L'attaquant inscrit l'adresse de Sami avec SON mot de passe (il ne reçoit pas le lien)
+    await inscription({ email: 'sami@univ.tn', motDePasse: 'Attaque1!' });
+    const jetonAttaquant = jetonDuDernierEmail();
+
+    // 2. Sami s'inscrit à son tour : ses informations remplacent celles de l'attaquant
+    await inscription({ email: 'sami@univ.tn', motDePasse: 'MonSecret9' });
+    const jetonSami = jetonDuDernierEmail();
+
+    // L'ancien lien ne marche plus, et le mot de passe de l'attaquant n'active rien
+    expect((await verifier(jetonAttaquant, 'Attaque1!')).status).toBe(400);
+    expect((await verifier(jetonSami, 'Attaque1!')).status).toBe(400);
+
+    // Sami active avec son propre mot de passe ; l'attaquant ne peut pas se connecter
+    expect((await verifier(jetonSami, 'MonSecret9')).status).toBe(200);
+    expect((await connexion('sami@univ.tn', 'MonSecret9')).status).toBe(200);
+    expect((await connexion('sami@univ.tn', 'Attaque1!')).status).toBe(401);
+  });
+
+  test("si l'attaquant se réinscrit en dernier, le titulaire ne peut pas activer son mot de passe à lui", async () => {
+    await inscription({ email: 'lina@univ.tn', motDePasse: 'MonSecret9' });
+    await inscription({ email: 'lina@univ.tn', motDePasse: 'Attaque1!' });
+    const dernierJeton = jetonDuDernierEmail();
+
+    // Lina clique sur le lien et tape SON mot de passe : refusé, compte toujours inactif
+    const res = await verifier(dernierJeton, 'MonSecret9');
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/Mot de passe incorrect/);
+    expect((await User.findOne({ where: { email: 'lina@univ.tn' } })).emailVerifie).toBe(false);
+    // L'attaquant n'a pas le lien : il ne peut rien activer
   });
 });
 
 describe('CA3 - lien de vérification valable 24 heures', () => {
+  test('mauvais mot de passe : refusé, le lien reste utilisable', async () => {
+    await inscription({ email: 'oubli@univ.tn' });
+    const token = jetonDuDernierEmail();
+
+    expect((await verifier(token, 'Mauvais99')).status).toBe(400);
+    expect((await request(app).post('/api/auth/verifier-email').send({ token })).status).toBe(400);
+    expect((await verifier(token)).status).toBe(200);
+  });
+
   test('avant vérification la connexion est refusée (403), après elle fonctionne', async () => {
     await inscription({ email: 'nadia@univ.tn' });
     const token = jetonDuDernierEmail();
@@ -160,7 +207,7 @@ describe('CA3 - lien de vérification valable 24 heures', () => {
     expect(avant.body.verificationRequise).toBe(true);
     expect(avant.body.token).toBeUndefined();
 
-    const verif = await request(app).post('/api/auth/verifier-email').send({ token });
+    const verif = await verifier(token);
     expect(verif.status).toBe(200);
     expect(verif.body.redirect).toBe('/login.html');
 
@@ -172,9 +219,9 @@ describe('CA3 - lien de vérification valable 24 heures', () => {
   test('un lien ne sert qu\'une seule fois', async () => {
     await inscription({ email: 'unique@univ.tn' });
     const token = jetonDuDernierEmail();
-    await request(app).post('/api/auth/verifier-email').send({ token });
+    await verifier(token);
 
-    const deuxieme = await request(app).post('/api/auth/verifier-email').send({ token });
+    const deuxieme = await verifier(token);
     expect(deuxieme.status).toBe(400);
     expect(deuxieme.body.message).toBe(MESSAGE_LIEN_INVALIDE);
   });
@@ -186,7 +233,7 @@ describe('CA3 - lien de vérification valable 24 heures', () => {
     user.verificationExpireLe = new Date(Date.now() - 1000); // 24 h écoulées
     await user.save();
 
-    const res = await request(app).post('/api/auth/verifier-email').send({ token });
+    const res = await verifier(token);
     expect(res.status).toBe(400);
     await user.reload();
     expect(user.emailVerifie).toBe(false);
@@ -203,7 +250,7 @@ describe('CA3 - lien de vérification valable 24 heures', () => {
 
   test('jeton absent ou inventé : 400', async () => {
     expect((await request(app).post('/api/auth/verifier-email').send({})).status).toBe(400);
-    expect((await request(app).post('/api/auth/verifier-email').send({ token: 'a'.repeat(64) })).status).toBe(400);
+    expect((await verifier('a'.repeat(64))).status).toBe(400);
   });
 
   test('renvoi du lien : nouveau lien pour un compte inactif, même réponse sinon', async () => {
@@ -214,7 +261,7 @@ describe('CA3 - lien de vérification valable 24 heures', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ message: MESSAGE_RENVOI });
     expect(emails).toHaveLength(1);
-    expect((await request(app).post('/api/auth/verifier-email').send({ token: jetonDuDernierEmail() })).status).toBe(200);
+    expect((await verifier(jetonDuDernierEmail())).status).toBe(200);
 
     emails = [];
     const inconnu = await request(app).post('/api/auth/renvoyer-verification').send({ email: 'inconnu@univ.tn' });

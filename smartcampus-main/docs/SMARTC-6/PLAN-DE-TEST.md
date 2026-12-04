@@ -13,7 +13,7 @@
 | Routes `POST /api/auth/inscription`, `/verifier-email`, `/renvoyer-verification` | `src/routes/authRoutes.js` |
 | Connexion refusée (403) tant que l'e-mail n'est pas vérifié | `src/services/authService.js` |
 | Pages `inscription.html`, `verifier.html`, lien « Créer un compte » et bouton « Renvoyer le lien » sur la connexion | `public/` |
-| 21 tests automatiques | `tests/inscription.test.js` |
+| 24 tests automatiques | `tests/inscription.test.js` |
 
 ## Traçabilité des critères d'acceptation
 
@@ -21,7 +21,7 @@
 |---|---|---|
 | **CA1** Adresse de l'université + mot de passe valide + consentement → e-mail de vérification envoyé | `CA1 - adresse universitaire valide` (3 tests) | S'inscrire avec `prenom@univ.tn` : message de confirmation, lien affiché dans la console du serveur |
 | **CA2** Adresse hors domaine → inscription refusée avec un message explicite (RG-01) | `CA2 - adresse hors domaine refusée` (3 adresses) | S'inscrire avec `@gmail.com` : « Seules les adresses e-mail universitaires sont acceptées » |
-| **CA3** Clic sur le lien dans les 24 h → compte activé, connexion possible | `CA3 - lien de vérification valable 24 heures` (6 tests) | Se connecter avant le clic : refus ; ouvrir le lien ; se connecter : OK |
+| **CA3** Clic sur le lien dans les 24 h (+ mot de passe de l'inscription) → compte activé, connexion possible | `CA3 - lien de vérification valable 24 heures` (7 tests) | Se connecter avant le clic : refus ; ouvrir le lien, saisir le mot de passe ; se connecter : OK |
 
 ## Règles de sécurité vérifiées (BNF-05, RGPD)
 
@@ -29,8 +29,9 @@
 - Le jeton de vérification n'est stocké qu'en empreinte SHA-256, sert une seule fois et expire après 24 h.
 - Consentement RGPD obligatoire et horodaté (`consentementRgpdLe`).
 - Impossible de s'inscrire comme ADMIN.
-- Adresse déjà inscrite : même réponse que pour une nouvelle adresse (on ne révèle pas qui est inscrit) ; le titulaire est prévenu par e-mail, son mot de passe n'est pas modifié.
-- Limite de 20 inscriptions ou renvois de lien par 15 minutes et par adresse IP.
+- **Pré-détournement de compte** : quelqu'un qui inscrit l'adresse d'un autre ne peut pas lui imposer son mot de passe. Une nouvelle inscription d'une adresse non vérifiée remplace les informations et invalide l'ancien lien, et l'activation demande le lien (boîte mail) **et** le mot de passe enregistré (tests `Sécurité : pré-détournement de compte`).
+- Adresse déjà inscrite et vérifiée : même réponse que pour une nouvelle adresse (on ne révèle pas qui est inscrit) ; le titulaire est prévenu par e-mail, son mot de passe n'est pas modifié.
+- Limite de 20 inscriptions, activations ou renvois de lien par 15 minutes et par adresse IP.
 
 ## Tester à la main
 
@@ -47,13 +48,14 @@ npm start
 | 3 | E-mail `test@univ.tn`, consentement non coché | Le navigateur bloque l'envoi | CA1 |
 | 4 | E-mail `test@univ.tn`, mot de passe `Passw0rd1`, consentement coché | « Inscription enregistrée. Un e-mail de vérification a été envoyé… » ; le lien apparaît dans la console du serveur (`[démo] lien de vérification…`) | CA1 |
 | 5 | Se connecter avec ce compte | « Votre adresse e-mail n'est pas encore vérifiée » + bouton « Renvoyer le lien » | CA3 |
-| 6 | Ouvrir le lien de la console | « Votre adresse est vérifiée : vous pouvez vous connecter. » | CA3 |
+| 6 | Ouvrir le lien de la console, saisir un mauvais mot de passe | « Mot de passe incorrect… », compte toujours inactif | CA3 |
+| 6 bis | Saisir le bon mot de passe | « Votre adresse est vérifiée : vous pouvez vous connecter. » | CA3 |
 | 7 | Se connecter | Accueil « Bienvenue » | CA3 |
 | 8 | Rouvrir le même lien | « Lien de vérification invalide ou expiré » | CA3 |
 
 ## Résultat
 
-`npm test` : **5 suites, 51 tests au vert** (30 tests existants SMARTC-7 / notifications + 21 tests SMARTC-6), couverture des lignes ≈ 97 %.
+`npm test` : **5 suites, 54 tests au vert** (30 tests existants SMARTC-7 / notifications + 24 tests SMARTC-6), couverture des lignes ≈ 97 %.
 
 ## Points à faire vérifier par le relecteur (revue croisée)
 

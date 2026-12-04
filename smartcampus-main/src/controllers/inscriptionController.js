@@ -12,8 +12,8 @@ async function inscrire(req, res, next) {
 
 async function verifierEmail(req, res, next) {
   try {
-    const { token } = req.body || {};
-    const resultat = await inscriptionService.verifierEmail(token);
+    const { token, motDePasse } = req.body || {};
+    const resultat = await inscriptionService.verifierEmail(token, motDePasse);
     res.status(200).json(resultat);
   } catch (err) {
     next(err);

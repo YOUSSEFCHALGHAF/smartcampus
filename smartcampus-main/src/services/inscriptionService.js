@@ -111,13 +111,22 @@ async function inscrire(donnees = {}) {
     throw new HttpError(400, 'Rôle invalide.');
   }
 
+  const rounds = Number(process.env.BCRYPT_ROUNDS) || 10;
   const existant = await User.findOne({ where: { email } });
   if (existant) {
-    // Compte pas encore activé : on renvoie simplement un nouveau lien.
-    // Compte déjà actif : rien n'est modifié, on prévient seulement le titulaire.
     if (!existant.emailVerifie) {
+      // Compte pas encore activé : la nouvelle inscription REMPLACE les informations
+      // (dont le mot de passe) et invalide l'ancien lien. Ainsi, une personne qui
+      // aurait inscrit l'adresse de quelqu'un d'autre ne garde pas son mot de passe
+      // sur ce compte (pré-détournement de compte).
+      existant.nom = nom;
+      existant.prenom = prenom;
+      existant.role = role;
+      existant.motDePasseHash = await bcrypt.hash(String(motDePasse), rounds);
+      existant.consentementRgpdLe = new Date();
       await envoyerLienVerification(existant);
     } else {
+      // Compte déjà actif : rien n'est modifié, on prévient seulement le titulaire.
       await envoyerEmail({
         to: existant.email,
         subject: 'SmartCampus : tentative de nouvelle inscription',
@@ -130,7 +139,6 @@ async function inscrire(donnees = {}) {
     return { message: MESSAGE_INSCRIPTION };
   }
 
-  const rounds = Number(process.env.BCRYPT_ROUNDS) || 10;
   const user = await User.create({
     nom,
     prenom,
@@ -148,14 +156,28 @@ async function inscrire(donnees = {}) {
 /**
  * CA3 : active le compte si le lien est valide et a moins de 24 heures.
  * Un lien ne sert qu'une seule fois.
+ * Sécurité : il faut AUSSI le mot de passe choisi à l'inscription. Activer un compte
+ * demande donc l'accès à la boîte mail ET la connaissance du mot de passe enregistré :
+ * quelqu'un qui aurait inscrit l'adresse d'un autre ne peut pas faire activer « son »
+ * mot de passe par le vrai titulaire.
  */
-async function verifierEmail(token) {
+async function verifierEmail(token, motDePasse) {
   if (!token || typeof token !== 'string') {
     throw new HttpError(400, MESSAGE_LIEN_INVALIDE);
   }
   const user = await User.findOne({ where: { verificationTokenHash: empreinte(token) } });
   if (!user || !user.verificationExpireLe || user.verificationExpireLe < new Date()) {
     throw new HttpError(400, MESSAGE_LIEN_INVALIDE);
+  }
+  if (!motDePasse) {
+    throw new HttpError(400, 'Saisissez le mot de passe choisi lors de votre inscription.');
+  }
+  // Mot de passe différent : le lien n'est PAS consommé (on peut réessayer)
+  if (!(await bcrypt.compare(String(motDePasse), user.motDePasseHash))) {
+    throw new HttpError(
+      400,
+      "Mot de passe incorrect. Si vous ne vous êtes pas inscrit avec ce mot de passe, recommencez l'inscription."
+    );
   }
 
   user.emailVerifie = true;

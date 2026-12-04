@@ -26,7 +26,7 @@ const limiteInscription = rateLimit({
 });
 
 router.post('/inscription', limiteInscription, inscriptionController.inscrire); // publique
-router.post('/verifier-email', inscriptionController.verifierEmail); // publique
+router.post('/verifier-email', limiteInscription, inscriptionController.verifierEmail); // publique (mot de passe demandé : limité)
 router.post('/renvoyer-verification', limiteInscription, inscriptionController.renvoyerVerification); // publique
 router.post('/login', limiteConnexion, authController.login); // publique
 router.post('/logout', authentifier, authController.logout); // protégée

@@ -26,7 +26,7 @@ Comptes : `yasmine@univ.tn`, `amine@univ.tn`, `rania@univ.tn`.
 | `npm start` | Lance le serveur |
 | `npm run dev` | Lance le serveur et le redémarre à chaque modification |
 | `npm run seed` | Recrée la base avec les comptes de démo |
-| `npm test` | Lance les 51 tests |
+| `npm test` | Lance les 54 tests |
 | `npm run test:coverage` | Tests + rapport de couverture (`coverage/lcov-report/index.html`) |
 
 ## API
@@ -34,7 +34,7 @@ Comptes : `yasmine@univ.tn`, `amine@univ.tn`, `rania@univ.tn`.
 | Méthode | URL | Protégée | Rôle |
 |---|---|---|---|
 | POST | `/api/auth/inscription` | non | SMARTC-6 : création du compte + e-mail de vérification |
-| POST | `/api/auth/verifier-email` | non | SMARTC-6 : `{ "token": "..." }` active le compte (lien valable 24 h) |
+| POST | `/api/auth/verifier-email` | non | SMARTC-6 : `{ "token": "...", "motDePasse": "..." }` active le compte (lien valable 24 h) |
 | POST | `/api/auth/renvoyer-verification` | non | SMARTC-6 : `{ "email": "..." }` renvoie un lien |
 | POST | `/api/auth/login` | non | Connexion, renvoie le JWT (CA1, CA2) ; 403 si l'e-mail n'est pas vérifié |
 | POST | `/api/auth/logout` | oui | Déconnexion, invalide le JWT (CA3) |
