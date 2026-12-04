@@ -20,7 +20,9 @@ formulaire.addEventListener('submit', async (event) => {
       }),
     });
     setToken(resultat.token); // CA1 : on garde le jeton
-    window.location.replace(resultat.redirect); // CA1 : direction l'accueil
+    // SMARTC-21 : un QR code scanné avant la connexion ramène au check-in
+    const checkinEnAttente = sessionStorage.getItem('smartcampus_checkin_en_attente');
+    window.location.replace(checkinEnAttente ? '/checkin.html' : resultat.redirect); // CA1 : direction l'accueil
   } catch (err) {
     zoneErreur.textContent = err.message; // CA2 : "Identifiants invalides."
     document.getElementById('motDePasse').value = '';
