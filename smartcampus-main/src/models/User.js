@@ -38,6 +38,13 @@ const User = sequelize.define(
     // la confirmation d'un trajet commun (voir profilService.profilPublic).
     telephone: { type: DataTypes.STRING, allowNull: true },
     photoUrl: { type: DataTypes.STRING, allowNull: true },
+    // SMARTC-20 : solde de points verts (jamais négatif, RG-GAM-08)
+    soldePoints: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+    // RG-03 : compte suspendu (ni réservation ni publication). La pose de la suspension
+    // (RG-MOB-08, annulations tardives) arrive avec SMARTC-15.
+    suspenduJusquA: { type: DataTypes.DATE, allowNull: true },
+    // RG-SPA-07 : interdiction de réserver une salle après 3 no-shows en 30 jours
+    interditSallesJusquA: { type: DataTypes.DATE, allowNull: true },
     // Préférences de covoiturage : { nonFumeur, musique, discussion }
     preferences: {
       type: DataTypes.TEXT,

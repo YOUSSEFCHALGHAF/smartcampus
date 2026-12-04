@@ -4,6 +4,7 @@ const { sequelize, User, Trajet, Reservation } = require('../models');
 const { STATUTS_ACTIFS } = require('../models/Reservation');
 const HttpError = require('../utils/HttpError');
 const { notifier } = require('./notificationService');
+const { exigerNonSuspendu } = require('./pointsService');
 
 const MINUTE_MS = 60 * 1000;
 // SMARTC-11 CA3 : sans réponse 2 heures avant le départ, la demande expire
@@ -61,6 +62,7 @@ function chevauche(a, b) {
  * CA2 / RG-MOB-04 : refus si le passager a déjà un trajet sur le même créneau.
  */
 async function demander(passager, trajetId) {
+  exigerNonSuspendu(passager); // RG-03
   await expirerDemandesEchues();
   const trajet = await Trajet.findByPk(trajetId);
   if (!trajet || trajet.statut !== 'OUVERT' || trajet.dateDepart <= new Date()) {

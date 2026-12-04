@@ -17,6 +17,8 @@ const Reservation = sequelize.define(
       allowNull: false,
       defaultValue: 'EN_ATTENTE',
     },
+    // SMARTC-20 / RG-GAM-06 : le passager confirme que le trajet a bien eu lieu
+    trajetConfirmeLe: { type: DataTypes.DATE, allowNull: true },
   },
   {
     tableName: 'reservations',

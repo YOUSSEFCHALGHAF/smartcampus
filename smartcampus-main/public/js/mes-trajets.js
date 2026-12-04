@@ -3,13 +3,14 @@ const zoneConduits = document.getElementById('conduits');
 const listeReservations = document.getElementById('reservations');
 const zoneErreur = document.getElementById('erreur');
 
-function boutonAction(libelle, classe, url) {
+function boutonAction(libelle, classe, url, methode = 'PATCH') {
   const b = creer('button', { textContent: libelle, className: classe });
   b.addEventListener('click', async () => {
     b.disabled = true;
     zoneErreur.textContent = '';
     try {
-      await api(url, { method: 'PATCH' });
+      const resultat = await api(url, { method: methode });
+      if (resultat.message) zoneErreur.textContent = resultat.message;
       await charger();
     } catch (err) {
       zoneErreur.textContent = err.message;
@@ -63,8 +64,18 @@ async function chargerReservations() {
       creer('div', {},
         creer('strong', { textContent: `${formaterDate(r.trajet.dateDepart)} · ${r.trajet.depart} → ${r.trajet.arrivee}` }),
         creer('div', { className: 'meta', textContent: `Conducteur : ${c.prenom} ${c.nom}${c.telephone ? ` · ${c.telephone}` : ''}` })),
-      pastilleStatut(r.statut)));
+      creer('div', { className: 'actions' }, pastilleStatut(r.statut), ...actionsReservation(r))));
   });
+}
+
+/** SMARTC-20 : confirmer un trajet terminé (+15 points) */
+function actionsReservation(r) {
+  const fin = new Date(r.trajet.dateDepart).getTime() + (r.trajet.dureeMinutes || 60) * 60000;
+  const actions = [];
+  if (r.statut === 'CONFIRMEE' && fin <= Date.now() && !r.trajetConfirmeLe) {
+    actions.push(boutonAction('Confirmer le trajet', '', `/api/reservations/${r.id}/confirmer-trajet`, 'POST'));
+  }
+  return actions;
 }
 
 async function charger() {

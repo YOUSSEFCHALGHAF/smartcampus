@@ -12,6 +12,9 @@ async function chargerAccueil() {
     const badge = document.getElementById('badge-notif');
     badge.textContent = `(${nonLues})`;
     badge.hidden = nonLues === 0;
+    // SMARTC-20 : affichage du solde de points verts
+    const { solde } = await api('/api/points');
+    document.getElementById('solde-points').textContent = solde;
   } catch {
     // api() a déjà redirigé vers login.html si le jeton est invalide
   }

@@ -4,6 +4,7 @@ const { Op } = require('sequelize');
 const { sequelize, User, Trajet, Reservation } = require('../models');
 const HttpError = require('../utils/HttpError');
 const profilService = require('./profilService');
+const { exigerNonSuspendu } = require('./pointsService');
 
 const HEURE_MS = 60 * 60 * 1000;
 const JOUR_MS = 24 * HEURE_MS;
@@ -39,6 +40,7 @@ function occurrencesRegulieres(premierDepart, jours) {
 
 /** CA1 + CA2 + CA3 : publication d'un trajet (ponctuel ou régulier) */
 async function publier(conducteur, donnees = {}) {
+  exigerNonSuspendu(conducteur); // RG-03
   // RG-MOB-01 : véhicule obligatoire
   if (!(await profilService.aUnVehicule(conducteur.id))) {
     throw new HttpError(
