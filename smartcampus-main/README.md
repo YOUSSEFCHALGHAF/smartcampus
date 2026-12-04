@@ -1,5 +1,7 @@
 # SmartCampus & Green Mobility : Sprint 1
 
+Tickets : **SMARTC-6** Inscription (AB) · **SMARTC-7** Connexion (YC) · **SMARTC-13** Notifications (WB)
+
 Ticket : **SMARTC-7 [BF-CPT-02] Se connecter et se déconnecter** (EPIC-0, 3 points, YC)
 
 > En tant qu'utilisateur inscrit, je veux me connecter et me déconnecter de façon sécurisée afin de protéger mes données et mes réservations.
@@ -24,14 +26,17 @@ Comptes : `yasmine@univ.tn`, `amine@univ.tn`, `rania@univ.tn`.
 | `npm start` | Lance le serveur |
 | `npm run dev` | Lance le serveur et le redémarre à chaque modification |
 | `npm run seed` | Recrée la base avec les comptes de démo |
-| `npm test` | Lance les 30 tests |
+| `npm test` | Lance les 51 tests |
 | `npm run test:coverage` | Tests + rapport de couverture (`coverage/lcov-report/index.html`) |
 
 ## API
 
 | Méthode | URL | Protégée | Rôle |
 |---|---|---|---|
-| POST | `/api/auth/login` | non | Connexion, renvoie le JWT (CA1, CA2) |
+| POST | `/api/auth/inscription` | non | SMARTC-6 : création du compte + e-mail de vérification |
+| POST | `/api/auth/verifier-email` | non | SMARTC-6 : `{ "token": "..." }` active le compte (lien valable 24 h) |
+| POST | `/api/auth/renvoyer-verification` | non | SMARTC-6 : `{ "email": "..." }` renvoie un lien |
+| POST | `/api/auth/login` | non | Connexion, renvoie le JWT (CA1, CA2) ; 403 si l'e-mail n'est pas vérifié |
 | POST | `/api/auth/logout` | oui | Déconnexion, invalide le JWT (CA3) |
 | GET | `/api/auth/me` | oui | Utilisateur connecté |
 
@@ -56,7 +61,15 @@ La notification in-app est toujours créée ; l'e-mail est envoyé sauf si l'uti
 | PUT | `/api/notifications/preferences/:type` | `{ "emailActif": false }` (CA2) |
 | POST | `/api/notifications/simuler` | Démo (hors production) : `{ "type": "RAPPEL" }` |
 
-## Documentation du ticket
+## Inscription (SMARTC-6)
+
+Page : `/inscription.html`. Seules les adresses du domaine `ALLOWED_EMAIL_DOMAINS` (`.env`, par défaut `univ.tn`) sont acceptées. Le compte reste inactif jusqu'au clic sur le lien de vérification ; sans `SMTP_HOST`, le lien s'affiche dans la console du serveur.
+
+> Après mise à jour du code, relancer `npm run seed` : la table `users` a de nouvelles colonnes.
+
+## Documentation des tickets
+
+- [SMARTC-6 : plan de test et traçabilité des critères](docs/SMARTC-6/PLAN-DE-TEST.md)
 
 - [Guide de l'étape suivante : tests, Git, Pull Request, Jira, démo](docs/SMARTC-7/GUIDE-ETAPE-SUIVANTE.md)
 - [Plan de test et traçabilité des critères](docs/SMARTC-7/PLAN-DE-TEST.md)
