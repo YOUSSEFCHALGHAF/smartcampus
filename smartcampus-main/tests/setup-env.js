@@ -6,3 +6,4 @@ process.env.BCRYPT_ROUNDS = '4'; // tests rapides
 process.env.ALLOWED_EMAIL_DOMAINS = 'univ.tn';
 process.env.APP_URL = 'http://localhost:3000';
 process.env.INSCRIPTION_MAX_TENTATIVES = '1000';
+process.env.CAPTEUR_API_KEY = 'cle_capteur_test';
