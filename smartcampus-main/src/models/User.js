@@ -25,14 +25,25 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: 'ETUDIANT',
     },
+    // SMARTC-6 : un compte créé par inscription reste inactif tant que l'e-mail
+    // n'est pas vérifié. Valeur par défaut true pour les comptes créés autrement
+    // (données de démo, administrateur).
+    emailVerifie: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    // Seule l'empreinte SHA-256 du jeton de vérification est stockée (jamais le jeton lui-même)
+    verificationTokenHash: { type: DataTypes.STRING, allowNull: true },
+    verificationExpireLe: { type: DataTypes.DATE, allowNull: true },
+    // RGPD : date à laquelle l'utilisateur a accepté la politique de confidentialité
+    consentementRgpdLe: { type: DataTypes.DATE, allowNull: true },
   },
   { tableName: 'users' }
 );
 
-// BNF-05 : le hash ne doit jamais sortir dans une réponse JSON
+// BNF-05 : le hash et le jeton de vérification ne doivent jamais sortir dans une réponse JSON
 User.prototype.toJSON = function () {
   const valeurs = { ...this.get() };
   delete valeurs.motDePasseHash;
+  delete valeurs.verificationTokenHash;
+  delete valeurs.verificationExpireLe;
   return valeurs;
 };
 
