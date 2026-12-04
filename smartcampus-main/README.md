@@ -1,6 +1,6 @@
 # SmartCampus & Green Mobility : Sprint 1
 
-Tickets : **SMARTC-6** Inscription (AB) · **SMARTC-7** Connexion (YC) · **SMARTC-13** Notifications (WB)
+Tickets du Sprint 1 : **SMARTC-6** Inscription · **SMARTC-7** Connexion · **SMARTC-13** Notifications · **SMARTC-12** Profil et véhicule · **SMARTC-8** Publier un trajet · **SMARTC-9** Rechercher · **SMARTC-10** Réserver · **SMARTC-11** Accepter / refuser
 
 Ticket : **SMARTC-7 [BF-CPT-02] Se connecter et se déconnecter** (EPIC-0, 3 points, YC)
 
@@ -26,7 +26,7 @@ Comptes : `yasmine@univ.tn`, `amine@univ.tn`, `rania@univ.tn`.
 | `npm start` | Lance le serveur |
 | `npm run dev` | Lance le serveur et le redémarre à chaque modification |
 | `npm run seed` | Recrée la base avec les comptes de démo |
-| `npm test` | Lance les 54 tests |
+| `npm test` | Lance les 108 tests |
 | `npm run test:coverage` | Tests + rapport de couverture (`coverage/lcov-report/index.html`) |
 
 ## API
@@ -67,7 +67,13 @@ Page : `/inscription.html`. Seules les adresses du domaine `ALLOWED_EMAIL_DOMAIN
 
 > Après mise à jour du code, relancer `npm run seed` : la table `users` a de nouvelles colonnes.
 
+## Mobilité Verte (SMARTC-12, 8, 9, 10, 11)
+
+Pages : `/recherche.html`, `/publier.html`, `/mes-trajets.html`, `/profil.html` (liens depuis l'accueil). Le seed crée un véhicule et 3 trajets demain pour Amine. Détail de l'API, traçabilité des critères et scénario de démo : [docs/SPRINT-1/PLAN-DE-TEST-MOBILITE.md](docs/SPRINT-1/PLAN-DE-TEST-MOBILITE.md).
+
 ## Documentation des tickets
+
+- [Sprint 1 Mobilité Verte : plan de test et démo](docs/SPRINT-1/PLAN-DE-TEST-MOBILITE.md)
 
 - [SMARTC-6 : plan de test et traçabilité des critères](docs/SMARTC-6/PLAN-DE-TEST.md)
 

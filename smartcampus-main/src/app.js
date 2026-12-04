@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const authRoutes = require('./routes/authRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const mobiliteRoutes = require('./routes/mobiliteRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
@@ -18,6 +19,9 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 // Routes de l'API
 app.use('/api/auth', authRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/profil', mobiliteRoutes.profil); // SMARTC-12
+app.use('/api/trajets', mobiliteRoutes.trajets); // SMARTC-8, 9, 10
+app.use('/api/reservations', mobiliteRoutes.reservations); // SMARTC-10, 11
 
 // Route API inconnue
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route introuvable.' }));
