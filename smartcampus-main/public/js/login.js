@@ -6,6 +6,13 @@ const bouton = document.getElementById('btn-connexion');
 // Déjà connecté ? On va directement à l'accueil
 if (getToken()) window.location.replace('/accueil.html');
 
+// SMARTC-14 : retour de la page « Nouveau mot de passe »
+if (new URLSearchParams(window.location.search).get('reinitialise') === '1') {
+  const info = document.getElementById('info');
+  info.textContent = 'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.';
+  info.hidden = false;
+}
+
 formulaire.addEventListener('submit', async (event) => {
   event.preventDefault();
   zoneErreur.textContent = '';

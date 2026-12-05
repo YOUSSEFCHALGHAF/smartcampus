@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mot de passe oublié - SmartCampus</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #eef5ef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 1rem; box-sizing: border-box; }
+    .carte { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); width: 100%; max-width: 360px; }
+    h1 { color: #2e7d32; font-size: 1.4rem; margin-top: 0; }
+    p { font-size: .95rem; }
+    label { display: block; margin-top: 1rem; font-size: .9rem; }
+    input { width: 100%; padding: .6rem; margin-top: .3rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+    button { width: 100%; margin-top: 1.5rem; padding: .7rem; background: #2e7d32; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+    button:disabled { opacity: .6; }
+    #message { margin-top: 1rem; min-height: 1.2em; }
+    .erreur { color: #c62828; }
+    .succes { color: #2e7d32; }
+    .lien { margin-top: 1rem; font-size: .9rem; text-align: center; }
+    a { color: #2e7d32; }
+    [hidden] { display: none !important; } /* « hidden » doit toujours l'emporter sur display */
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <h1>Mot de passe oublié</h1>
+    <form id="form-oubli">
+      <p>Saisissez votre e-mail universitaire : vous recevrez un lien valable 1 heure pour choisir un nouveau mot de passe.</p>
+      <label for="email">E-mail universitaire</label>
+      <input type="email" id="email" required autocomplete="username" />
+      <button type="submit" id="btn-envoyer">Envoyer le lien</button>
+    </form>
+    <p id="message" role="status"></p>
+    <p class="lien"><a href="/login.html">← Retour à la connexion</a></p>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/mot-de-passe-oublie.js"></script>
+</body>
+</html>

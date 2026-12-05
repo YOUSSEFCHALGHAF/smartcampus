@@ -211,6 +211,7 @@ module.exports = {
   verifierEmail,
   renvoyerVerification,
   estEmailUniversitaire,
+  motDePasseValide, // SMARTC-14 : même règle pour le nouveau mot de passe
   DUREE_VALIDITE_MS,
   MESSAGE_INSCRIPTION,
   MESSAGE_RENVOI,
