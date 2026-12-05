@@ -1,11 +1,23 @@
+// Fichier : public/js/mes-trajets.js
 // SMARTC-11 : demandes reçues (accepter / refuser)  +  SMARTC-10 : mes réservations
+// SMARTC-15 : annuler un trajet (conducteur) ou une réservation (passager)
 const zoneConduits = document.getElementById('conduits');
 const listeReservations = document.getElementById('reservations');
 const zoneErreur = document.getElementById('erreur');
 
-function boutonAction(libelle, classe, url, methode = 'PATCH') {
+// SMARTC-15 / RG-MOB-05 : à 2 heures ou moins du départ, l'annulation est tardive (-10 points)
+const DELAI_ANNULATION_GRATUITE_MS = 2 * 60 * 60 * 1000;
+const estTardive = (dateDepart) => new Date(dateDepart).getTime() - Date.now() <= DELAI_ANNULATION_GRATUITE_MS;
+const estAVenir = (dateDepart) => new Date(dateDepart).getTime() > Date.now();
+const AVERTISSEMENT_TARDIF =
+  'Le départ est dans moins de 2 heures : cette annulation est tardive et vous perdrez 10 points verts.\n' +
+  'À la 4e annulation tardive en 30 jours, votre compte est suspendu 7 jours.\n\nAnnuler quand même ?';
+
+// confirmation (SMARTC-15) : question posée avant l'action ; si l'utilisateur répond « Annuler », rien n'est envoyé
+function boutonAction(libelle, classe, url, methode = 'PATCH', confirmation = null) {
   const b = creer('button', { textContent: libelle, className: classe });
   b.addEventListener('click', async () => {
+    if (confirmation && !window.confirm(confirmation)) return;
     b.disabled = true;
     zoneErreur.textContent = '';
     try {
@@ -43,9 +55,17 @@ async function chargerConduits() {
           r.passager.telephone ? creer('div', { className: 'meta', textContent: `Téléphone : ${r.passager.telephone}` }) : null),
         actions));
     });
+    // SMARTC-15 CA3 : le conducteur peut annuler son trajet tant qu'il n'est pas parti
+    const annulerTrajet = t.statut === 'OUVERT' && estAVenir(t.dateDepart)
+      ? boutonAction('Annuler le trajet', 'danger', `/api/trajets/${t.id}/annuler`, 'PATCH',
+        estTardive(t.dateDepart)
+          ? AVERTISSEMENT_TARDIF
+          : 'Annuler ce trajet ? Toutes les réservations seront annulées et les passagers prévenus.')
+      : null;
     zoneConduits.append(creer('div', { style: 'margin-bottom:1rem' },
       creer('strong', { textContent: `${formaterDate(t.dateDepart)} · ${t.depart} → ${t.arrivee} ` }),
       pastilleStatut(t.statut),
+      annulerTrajet,
       creer('div', { className: 'meta', textContent: `${t.placesDisponibles} / ${t.placesTotal} place(s) libre(s)` }),
       demandes));
   });
@@ -68,12 +88,20 @@ async function chargerReservations() {
   });
 }
 
-/** SMARTC-20 : confirmer un trajet terminé (+15 points) */
+/** SMARTC-20 : confirmer un trajet terminé (+15 points)  +  SMARTC-15 : annuler la réservation */
 function actionsReservation(r) {
   const fin = new Date(r.trajet.dateDepart).getTime() + (r.trajet.dureeMinutes || 60) * 60000;
   const actions = [];
   if (r.statut === 'CONFIRMEE' && fin <= Date.now() && !r.trajetConfirmeLe) {
     actions.push(boutonAction('Confirmer le trajet', '', `/api/reservations/${r.id}/confirmer-trajet`, 'POST'));
+  }
+  // SMARTC-15 : une réservation en attente ou confirmée peut être annulée avant le départ.
+  // Seule une place CONFIRMEE peut coûter des points (CA2).
+  if (['EN_ATTENTE', 'CONFIRMEE'].includes(r.statut) && estAVenir(r.trajet.dateDepart)) {
+    actions.push(boutonAction('Annuler', 'danger', `/api/reservations/${r.id}/annuler`, 'PATCH',
+      r.statut === 'CONFIRMEE' && estTardive(r.trajet.dateDepart)
+        ? AVERTISSEMENT_TARDIF
+        : 'Annuler cette réservation ? Le conducteur sera prévenu.'));
   }
   return actions;
 }

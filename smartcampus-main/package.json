@@ -10,7 +10,9 @@
     "capteurs": "node scripts/simulateur-capteurs.js",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
-    "demo:expirer-liens": "node scripts/expirer-liens.js"
+    "demo:expirer-liens": "node scripts/expirer-liens.js",
+    "demo:depart-proche": "node scripts/demo-annulation.js depart-proche",
+    "demo:historique-tardives": "node scripts/demo-annulation.js historique-tardives"
   },
   "jest": {
     "testEnvironment": "node",
