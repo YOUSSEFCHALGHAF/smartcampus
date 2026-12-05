@@ -20,13 +20,14 @@ trajets.get('/', c.rechercher); // SMARTC-9 : ?depart=&arrivee=&date=&heure=&tol
 trajets.get('/mes', c.mesTrajets);
 trajets.get('/:id', c.detail);
 trajets.post('/:id/reservations', c.demander); // SMARTC-10
-
+trajets.patch('/:id/annuler', c.annulerTrajet); // SMARTC-15 (le conducteur)
 // /api/reservations : SMARTC-10, SMARTC-11
 const reservations = express.Router();
 reservations.use(authentifier);
 reservations.get('/mes', c.mesReservations);
 reservations.patch('/:id/accepter', c.accepter); // SMARTC-11
-reservations.patch('/:id/refuser', c.refuser); // SMARTC-11
+reservations.patch('/:id/refuser', c.refuser);
+reservations.patch('/:id/annuler', c.annulerReservation); // SMARTC-15 (le passager) // SMARTC-11
 reservations.post('/:id/confirmer-trajet', s2.confirmerTrajet); // SMARTC-20
 
 module.exports = { profil, trajets, reservations };

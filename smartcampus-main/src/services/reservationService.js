@@ -246,4 +246,7 @@ module.exports = {
   mesReservations,
   expirerDemandesEchues,
   DELAI_EXPIRATION_MS,
+  // SMARTC-15 : réutilisés par annulationService
+  libelleTrajet,
+  notifierSansBloquer,
 };

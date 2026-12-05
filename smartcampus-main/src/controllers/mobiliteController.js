@@ -2,7 +2,7 @@
 const profilService = require('../services/profilService');
 const trajetService = require('../services/trajetService');
 const reservationService = require('../services/reservationService');
-
+const annulationService = require('../services/annulationService'); // SMARTC-15
 const enveloppe = (fn, status = 200) => async (req, res, next) => {
   try {
     res.status(status).json(await fn(req));
@@ -39,4 +39,7 @@ module.exports = {
   // SMARTC-11
   accepter: enveloppe((req) => reservationService.accepter(req.user, id(req))),
   refuser: enveloppe((req) => reservationService.refuser(req.user, id(req))),
+    // SMARTC-15
+  annulerReservation: enveloppe((req) => annulationService.annulerReservation(req.user, id(req))),
+  annulerTrajet: enveloppe((req) => annulationService.annulerTrajet(req.user, id(req))),
 };

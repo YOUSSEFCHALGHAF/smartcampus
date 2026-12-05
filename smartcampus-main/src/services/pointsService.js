@@ -18,6 +18,8 @@ const MAX_CHECKINS_RECOMPENSES_PAR_JOUR = 2; // anti-abus des check-ins de salle
 const DELAI_CONFIRMATION_MS = 72 * 60 * 60 * 1000; // RG-GAM-06 : confirmation sous 72 h
 const SEUIL_NO_SHOWS = 3; // RG-SPA-07 : 3 no-shows sur 30 jours
 const DUREE_SANCTION_MS = 7 * JOUR_MS;
+const SEUIL_ANNULATIONS_TARDIVES = 4; // SMARTC-15 / RG-MOB-08 : la 4e annulation tardive sur 30 jours
+const DUREE_SUSPENSION_MS = 7 * JOUR_MS; // SMARTC-15 CA4 : suspension de 7 jours
 
 /**
  * Applique un mouvement de points. RG-GAM-08 : le solde ne descend jamais sous 0
@@ -140,7 +142,24 @@ async function sanctionnerNoShow(userId, reference) {
   }
   return {};
 }
-
+/**
+ * SMARTC-15 : annulation tardive (moins de 2 h avant le départ).
+ * CA2 / RG-MOB-05 : -10 points verts (le solde ne descend jamais sous 0, RG-GAM-08).
+ * CA4 / RG-MOB-08 : à la 4e annulation tardive sur 30 jours, compte suspendu 7 jours (RG-03).
+ * Même modèle que sanctionnerNoShow ci-dessus.
+ */
+async function sanctionnerAnnulationTardive(userId, reference) {
+  const mouvement = await appliquer(userId, 'ANNULATION_TARDIVE', reference);
+  const nb = await MouvementPoints.count({
+    where: { userId, motif: 'ANNULATION_TARDIVE', createdAt: { [Op.gte]: new Date(Date.now() - 30 * JOUR_MS) } },
+  });
+  const resultat = { pointsAppliques: mouvement.pointsAppliques, annulationsTardives30j: nb };
+  if (nb >= SEUIL_ANNULATIONS_TARDIVES) {
+    resultat.suspenduJusquA = new Date(Date.now() + DUREE_SUSPENSION_MS);
+    await User.update({ suspenduJusquA: resultat.suspenduJusquA }, { where: { id: userId } });
+  }
+  return resultat;
+}
 /** RG-03 : un utilisateur suspendu ne peut ni réserver ni publier */
 function exigerNonSuspendu(user) {
   if (user.suspenduJusquA && new Date(user.suspenduJusquA) > new Date()) {
@@ -168,6 +187,8 @@ module.exports = {
   recompenserCheckin,
   confirmerTrajet,
   sanctionnerNoShow,
+  sanctionnerAnnulationTardive, // SMARTC-15
+  SEUIL_ANNULATIONS_TARDIVES,
   exigerNonSuspendu,
   lireSolde,
 };
