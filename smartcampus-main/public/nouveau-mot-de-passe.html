@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- BNF-05 : l'adresse de la page contient le jeton : elle n'est jamais transmise à un autre site -->
+  <meta name="referrer" content="no-referrer" />
+  <title>Nouveau mot de passe - SmartCampus</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #eef5ef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 1rem; box-sizing: border-box; }
+    .carte { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); width: 100%; max-width: 360px; }
+    h1 { color: #2e7d32; font-size: 1.4rem; margin-top: 0; }
+    p { font-size: .95rem; }
+    label { display: block; margin-top: 1rem; font-size: .9rem; }
+    input { width: 100%; padding: .6rem; margin-top: .3rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+    button { width: 100%; margin-top: 1.5rem; padding: .7rem; background: #2e7d32; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+    button:disabled { opacity: .6; }
+    #message { margin-top: 1rem; min-height: 1.2em; }
+    .erreur { color: #c62828; }
+    .succes { color: #2e7d32; }
+    .lien { margin-top: 1rem; font-size: .9rem; text-align: center; }
+    a { color: #2e7d32; }
+    [hidden] { display: none !important; } /* « hidden » doit toujours l'emporter sur display */
+    .aide { font-size: .8rem; color: #555; margin: .4rem 0 0; }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <h1>Nouveau mot de passe</h1>
+    <p id="chargement">Vérification du lien…</p>
+
+    <!-- CA3 : affiché seulement si le lien est valide -->
+    <form id="form-nouveau" hidden>
+      <label for="motDePasse">Nouveau mot de passe</label>
+      <input type="password" id="motDePasse" required minlength="8" autocomplete="new-password" />
+      <p class="aide">Au moins 8 caractères, dont une lettre et un chiffre.</p>
+
+      <label for="confirmation">Confirmer le mot de passe</label>
+      <input type="password" id="confirmation" required minlength="8" autocomplete="new-password" />
+
+      <button type="submit" id="btn-valider">Enregistrer</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <!-- CA2 : affiché si le lien a expiré -->
+    <button type="button" id="btn-renvoyer" hidden>M'envoyer un nouveau lien</button>
+
+    <p class="lien" id="lien-oubli" hidden><a href="/mot-de-passe-oublie.html">Refaire une demande</a></p>
+    <p class="lien"><a href="/login.html">← Retour à la connexion</a></p>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/nouveau-mot-de-passe.js"></script>
+</body>
+</html>

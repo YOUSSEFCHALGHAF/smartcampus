@@ -13,11 +13,14 @@
     button { width: 100%; margin-top: 1.5rem; padding: .7rem; background: #2e7d32; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-size: 1rem; }
     button:disabled { opacity: .6; }
     #erreur { color: #c62828; margin-top: 1rem; min-height: 1.2em; }
+    #info { background: #e8f5e9; color: #1b5e20; padding: .7rem; border-radius: 6px; font-size: .9rem; } /* SMARTC-14 */
   </style>
 </head>
 <body>
   <main class="carte">
     <h1>SmartCampus - Connexion</h1>
+    <!-- SMARTC-14 : affiché après une réinitialisation réussie -->
+    <p id="info" role="status" hidden></p>
     <form id="form-login">
       <label for="email">E-mail universitaire</label>
       <input type="email" id="email" required autocomplete="username" />
@@ -29,6 +32,7 @@
       <p id="erreur" role="alert"></p>
       <button type="button" id="btn-renvoyer" hidden style="background:#fff;color:#2e7d32;border:1px solid #2e7d32;margin-top:0">Renvoyer le lien de vérification</button>
     </form>
+    <p style="margin-top:1rem;font-size:.9rem;text-align:center"><a href="/mot-de-passe-oublie.html" style="color:#2e7d32">Mot de passe oublié ?</a></p> <!-- SMARTC-14 -->
     <p style="margin-top:1rem;font-size:.9rem;text-align:center">Pas encore de compte ? <a href="/inscription.html" style="color:#2e7d32">Créer un compte</a></p>
   </main>
   <script src="/js/api.js"></script>
