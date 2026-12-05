@@ -32,6 +32,13 @@ const User = sequelize.define(
     // Seule l'empreinte SHA-256 du jeton de vérification est stockée (jamais le jeton lui-même)
     verificationTokenHash: { type: DataTypes.STRING, allowNull: true },
     verificationExpireLe: { type: DataTypes.DATE, allowNull: true },
+    // SMARTC-14 : lien « mot de passe oublié ». Comme pour la vérification de l'e-mail,
+    // seule l'empreinte SHA-256 du jeton est stockée. Remise à null dès que le lien a servi.
+    reinitTokenHash: { type: DataTypes.STRING, allowNull: true },
+    reinitExpireLe: { type: DataTypes.DATE, allowNull: true },
+    // SMARTC-14 CA3 : augmente de 1 à chaque changement de mot de passe. Chaque jeton JWT
+    // contient la version du moment ("ver") : s'il ne correspond plus, le jeton est refusé.
+    versionJeton: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     // RGPD : date à laquelle l'utilisateur a accepté la politique de confidentialité
     consentementRgpdLe: { type: DataTypes.DATE, allowNull: true },
     // SMARTC-12 : profil. Le téléphone n'est montré à un autre usager qu'après
@@ -70,6 +77,9 @@ User.prototype.toJSON = function () {
   delete valeurs.motDePasseHash;
   delete valeurs.verificationTokenHash;
   delete valeurs.verificationExpireLe;
+  delete valeurs.reinitTokenHash; // SMARTC-14
+  delete valeurs.reinitExpireLe;
+  delete valeurs.versionJeton;
   return valeurs;
 };
 

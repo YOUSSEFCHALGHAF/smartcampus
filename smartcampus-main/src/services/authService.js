@@ -53,7 +53,8 @@ async function login(email, motDePasse) {
 
   // CA1 : création du jeton de session
   const token = jwt.sign(
-    { sub: String(user.id), role: user.role },
+    // ver : version des jetons du compte (SMARTC-14 CA3)
+    { sub: String(user.id), role: user.role, ver: user.versionJeton },
     secret(),
     {
       expiresIn: process.env.JWT_EXPIRES_IN || '2h', // BNF-05 : durée limitée
