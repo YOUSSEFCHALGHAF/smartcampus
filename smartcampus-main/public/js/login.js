@@ -31,6 +31,7 @@ formulaire.addEventListener('submit', async (event) => {
     const checkinEnAttente = sessionStorage.getItem('smartcampus_checkin_en_attente');
     window.location.replace(checkinEnAttente ? '/checkin.html' : resultat.redirect); // CA1 : direction l'accueil
   } catch (err) {
+    zoneErreur.className = 'erreur';
     zoneErreur.textContent = err.message; // CA2 : "Identifiants invalides."
     document.getElementById('motDePasse').value = '';
     // SMARTC-6 : compte pas encore vérifié, on propose de renvoyer le lien
@@ -49,9 +50,11 @@ boutonRenvoyer.addEventListener('click', async () => {
       method: 'POST',
       body: JSON.stringify({ email: document.getElementById('email').value }),
     });
+    zoneErreur.className = 'succes'; // message de réussite : en vert
     zoneErreur.textContent = resultat.message;
     boutonRenvoyer.hidden = true;
   } catch (err) {
+    zoneErreur.className = 'erreur';
     zoneErreur.textContent = err.message;
   } finally {
     boutonRenvoyer.disabled = false;
