@@ -22,9 +22,12 @@ function boutonAction(libelle, classe, url, methode = 'PATCH', confirmation = nu
     zoneErreur.textContent = '';
     try {
       const resultat = await api(url, { method: methode });
+      // message de réussite : en vert (classe .succes), pas en rouge comme une erreur
+      zoneErreur.className = 'succes';
       if (resultat.message) zoneErreur.textContent = resultat.message;
       await charger();
     } catch (err) {
+      zoneErreur.className = 'erreur';
       zoneErreur.textContent = err.message;
       b.disabled = false;
     }
