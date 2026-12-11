@@ -1,0 +1,25 @@
+# Contrôle « cle-jira » (requis pour fusionner dans main) :
+# chaque Pull Request doit citer son ticket Jira (SMARTC-123) dans son titre ou dans le nom de sa branche,
+# pour relier le code au Product Backlog.
+name: Jira
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main, develop]
+
+jobs:
+  cle-jira:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier la clé Jira (SMARTC-123) dans le titre ou la branche
+        env:
+          TITRE: ${{ github.event.pull_request.title }}
+          BRANCHE: ${{ github.head_ref }}
+        run: |
+          if printf '%s\n%s\n' "$TITRE" "$BRANCHE" | grep -qiE 'SMARTC-[0-9]+'; then
+            echo "Clé Jira trouvée."
+          else
+            echo "::error::Ajoutez la clé du ticket Jira (ex. SMARTC-75) au titre de la Pull Request ou au nom de la branche."
+            exit 1
+          fi
